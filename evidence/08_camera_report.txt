@@ -1,0 +1,33 @@
+=== SECTION 2.1 CAMERA REPORT (2013_05_28_drive_0003_sync) ===
+
+1. Camera positions & optical axes in Pose/IMU frame (from calib_cam_to_pose.txt):
+  image_00: pos=[+1.5753, +0.0044, -0.6500] m | optical_axis (+Z_cam)=[+0.9944, -0.0379, +0.0983] | azimuth=-2.18°, elev=+5.64°
+  image_01: pos=[+1.5977, +0.5981, -0.6488] m | optical_axis (+Z_cam)=[+0.9943, -0.0206, +0.1049] | azimuth=-1.19°, elev=+6.02°
+  image_02: pos=[+0.7264, -0.1500, -1.0686] m | optical_axis (+Z_cam)=[-0.0308, -0.9995, +0.0102] | azimuth=-91.76°, elev=+0.58°
+  image_03: pos=[+0.7017, +0.7464, -1.0752] m | optical_axis (+Z_cam)=[-0.0252, +0.9997, -0.0008] | azimuth=+91.44°, elev=-0.04°
+  Stereo baseline (||t_01 - t_00|| in calib_cam_to_pose): 0.5942 m
+  Stereo baseline (-P_rect_01[0,3]/fx):                0.5942 m
+
+2. Rectification & Distortion status (calibration/perspective.txt + data_rect/):
+  image_00:
+    Raw (unrectified) size S_00: 1392 x 512, D_00=[-0.344441, 0.141678, 0.000414, -0.000222, -0.029608]
+    Raw K_00[2,2] = 0.0 (note: raw file stores 0.0 instead of 1.0)
+    Rectified size S_rect_00:    1408 x 376, P_rect_00: fx=552.554, fy=552.554, cx=682.049, cy=238.770, Tx=0.000
+  image_01:
+    Raw (unrectified) size S_01: 1392 x 512, D_01=[-0.353195, 0.161996, 0.000383, -0.000242, -0.041476]
+    Raw K_01[2,2] = 0.0 (note: raw file stores 0.0 instead of 1.0)
+    Rectified size S_rect_01:    1408 x 376, P_rect_01: fx=552.554, fy=552.554, cx=682.049, cy=238.770, Tx=-328.319
+  Images downloaded in data_2d_raw/.../data_rect/ ARE ALREADY undistorted & stereo-rectified.
+
+3. Candidate semantic counts: best traffic_light=4174 px @ frame 794, best traffic_sign (400..700)=40001 px @ frame 623, best traffic_sign (750..1020)=27090 px @ frame 761
+
+4. Selected real frames metadata:
+  [image_00] 0000000300.png | ts=2013-05-28 09:58:03.404458752 | shape=1408x376x3 (uint8) | size=838.2 KB
+  [image_01] 0000000300.png | ts=2013-05-28 09:58:03.404467968 | shape=1408x376x3 (uint8) | size=850.4 KB
+    -> 2D semantic pixels (image_00): road=77524, sidewalk=38071, parking=0, pole=2457, smallpole=0, trafficSign=0, trafficLight=0
+  [image_00] 0000000761.png | ts=2013-05-28 09:58:51.628505088 | shape=1408x376x3 (uint8) | size=814.9 KB
+  [image_01] 0000000761.png | ts=2013-05-28 09:58:51.628511232 | shape=1408x376x3 (uint8) | size=805.1 KB
+    -> 2D semantic pixels (image_00): road=202077, sidewalk=1290, parking=0, pole=27838, smallpole=1326, trafficSign=27090, trafficLight=434
+  [image_00] 0000000794.png | ts=2013-05-28 09:58:55.080120832 | shape=1408x376x3 (uint8) | size=841.2 KB
+  [image_01] 0000000794.png | ts=2013-05-28 09:58:55.080126720 | shape=1408x376x3 (uint8) | size=836.2 KB
+    -> 2D semantic pixels (image_00): road=135440, sidewalk=16621, parking=0, pole=13910, smallpole=3104, trafficSign=7936, trafficLight=4174

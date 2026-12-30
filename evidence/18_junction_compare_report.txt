@@ -1,0 +1,15 @@
+=== PURE 100% POINT CROSS-CHECK (NO VECTOR, NO LANE) — 2013_05_28_drive_0003_sync ===
+ROI box (ORIGIN local)      : X=[-680.0, -585.0], Y=[-635.0, -545.0] (95 x 90 m)
+Runtime                     : 8.74 s
+Official 3D Semantic (100%) : 1,147,483 pts
+  - Visible > 0             : 1,000,032 (87.15%)
+  - Hidden (visible == 0)   : 147,451 (12.85%)
+  - Confidence < 0.50       : 0 (0.00%)
+  - Confidence >= 0.80      : 1,145,414 (99.82%)
+Raw Velodyne (617..893, s=1): 11,316,616 pts across 277 scans
+
+--- 0.25 m Cell Occupancy Diff (Official vs Raw Velodyne) ---
+  - Union cells             : 110,644 (6915.2 m2)
+  - Both Official & Raw     : 71,414 (64.54%)
+  - ONLY in Raw Velodyne    : 38,758 (35.03%)
+  - ONLY in Official 3D     : 472 (0.43%)

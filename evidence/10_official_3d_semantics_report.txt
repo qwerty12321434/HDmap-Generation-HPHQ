@@ -1,0 +1,30 @@
+=== OFFICIAL data_3d_semantics REPORT (2013_05_28_drive_0003_sync) ===
+Static windows  : 7 files, total vertices = 12,320,504
+Dynamic windows : 7 files, total vertices = 1,267,569
+Visible (>0)    : 8,955,502 / 12,320,504 (72.7%)
+Confidence      : min=0.000, mean=0.949, max=1.000
+All semantic IDs in static windows (22 classes):
+  id=21  vegetation               37.52%  (4,622,068 pts)
+  id= 7  road                     35.96%  (4,430,312 pts)
+  id=22  terrain                  10.76%  (1,326,036 pts)
+  id= 8  sidewalk                 10.52%  (1,295,546 pts)
+  id= 6  ground                    1.62%  (199,427 pts)
+  id=11  building                  0.83%  (102,770 pts)
+  id= 9  parking                   0.83%  (102,156 pts)
+  id=12  wall                      0.68%  (84,023 pts)
+  id=13  fence                     0.33%  (40,785 pts)
+  id=17  pole                      0.25%  (31,327 pts)
+  id=26  car                       0.18%  (22,266 pts)
+  id=34  garage                    0.10%  (12,925 pts)
+  id=27  truck                     0.09%  (11,331 pts)
+  id=20  traffic sign              0.08%  (10,265 pts)
+  id=44  unknown object            0.08%  (10,250 pts)
+  id=35  gate                      0.06%  (7,977 pts)
+  id=41  box                       0.04%  (5,454 pts)
+  id=37  smallpole                 0.03%  (3,791 pts)
+  id=19  traffic light             0.01%  (1,151 pts)
+  id=14  guard rail                0.00%  (305 pts)
+  id=38  lamp                      0.00%  (286 pts)
+  id=39  trash bin                 0.00%  (53 pts)
+
+Elapsed CPU time: 0.79 s

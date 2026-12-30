@@ -1,0 +1,36 @@
+=== DUAL-REPRESENTATION HDMAP REPORT (2013_05_28_drive_0003_sync, 1378.1 m / 1.378 km) ===
+Runtime                : 22.79 s
+Peak RSS RAM           : 654.8 MB
+Raw official 3D map    : 12,320,504 pts (329.0 MB = 238.7 MB/km) | vegetation = 4,622,068 pts (37.5%)
+
+--- [Layer A] Full Static Lightweight 3D Scene (NO ghosts/dynamic/parked cars) ---
+Road 2.5D mesh         : 6,683 triangles (2.0 m grid, slope-preserving locally smoothed Z)
+Sidewalk 2.5D mesh     : 804 triangles (2.0 m grid, +0.10 m curb elevation)
+Parking 2.5D mesh      : 102 triangles
+Terrain 2.5D mesh      : 549 triangles (4.0 m coarse grid)
+Trees & Bushes (veg)   : 310 trees (trunk+dome) + 140 bushes (from 4,622,068 veg pts!)
+3D Cylinders (poles)   : 102 (71 pole, 22 smallpole, 9 lamp)
+3D OBB Boxes           : 47 (41 sign, 6 light)
+LOD1 Extruded Blocks   : 20 (9 building, 2 garage, 9 wall)
+Fences (#13)           : 9 extruded strips
+Guard rail bars        : 1
+Cubic Splines fitted   : 40 (ego + lane_divider_chains)
+dual_map_0003_scene.obj: 1136.5 KB (20,846 verts, 33,442 tris)
+primitives.json        : 93.1 KB (67.6 KB/km)
+vector_map GeoJSON     : 255.1 KB (185.1 KB/km)
+
+--- [Layer B] LiDAR Localization (Compressed, No Dynamic Objects) ---
+B1 loc_sparse_struct   : 149.5 KB (108.5 KB/km) | 33,454 pts (NO vegetation) | 2254x smaller!
+B2 loc_sparse_fullstat : 1035.5 KB (751.4 KB/km) | 225,642 pts (0.75m incl. trees/curbs) | 325x smaller!
+B3 loc_roaddna.npz     : 24.4 KB (17.7 KB/km) | 1379 stations x 32 m lateral | 13801x smaller!
+
+--- Real Localization Self-Test (59 raw Velodyne HDL-64E scans) ---
+Perturbed init error   : median = 1.904 m | p95 = 4.576 m (+-4m along, +-2m lat, +-4 deg)
+B1 struct-only ICP     : median = 81.267 m | p95 = 1250.887 m | <0.5m = 5.1% | 10.82 ms/query
+B2 full-static ICP     : median = 0.241 m | p95 = 2.609 m | yaw = 0.313 deg | <0.5m = 83.1% | 127.19 ms/query
+B3 RoadDNA 5-slab match: median = 5.578 m | p95 = 10.871 m | 8.7 ms/query
+
+--- Notes & Limitations ---
+1. Self-test uses scans from the same drive (different passes/days needed for true cross-season validation).
+2. LOD1 building/wall blocks use connected-component 2D footprints from semantic PLYs (no roof slopes).
+3. RoadDNA-style strip here encodes vertical structure height + road mask (adding intensity/camera landmarks further boosts longitudinal disambiguation on straight featureless roads).

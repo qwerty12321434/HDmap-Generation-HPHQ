@@ -1,0 +1,31 @@
+=== FULL JUNCTION POINT AUDIT (2013_05_28_drive_0003_sync) ===
+ROI box (local ORIGIN)     : X=[-680.0, -585.0], Y=[-635.0, -545.0] (95 x 90 m)
+Core zoom box              : X=[-658.0, -608.0], Y=[-618.0, -568.0] (50 x 50 m)
+Runtime                    : 9.69 s
+
+Full Map cache (0.35m, 100k): 3,255 pts in core box
+Official 3D Semantic (ALL) : 1,147,483 pts in ROI (558,675 in core)
+  - Visible > 0            : 1,000,032 (87.2%)
+  - Mean confidence        : 0.894
+  - Z range (p1..p99)      : -5.49 .. -2.13 m
+  - PLY 0000000617_0000000738.ply: 101,652 / 1,405,081
+  - PLY 0000000731_0000000893.ply: 1,045,831 / 1,864,444
+Raw Velodyne (step=1, 720..850): 5,698,820 pts in core box
+
+--- Official 3D Class Breakdown (ROI) ---
+  # 7 road              :   731,361 (63.74%)
+  #22 terrain           :   143,261 (12.48%)
+  #21 vegetation        :   136,333 (11.88%)
+  # 8 sidewalk          :    71,123 ( 6.20%)
+  # 6 ground            :    28,151 ( 2.45%)
+  #27 truck             :    11,331 ( 0.99%)
+  #17 pole              :     9,321 ( 0.81%)
+  #26 car               :     6,935 ( 0.60%)
+  #13 fence             :     2,843 ( 0.25%)
+  #11 building          :     2,160 ( 0.19%)
+  #20 traffic sign      :     1,823 ( 0.16%)
+  #19 traffic light     :     1,151 ( 0.10%)
+  #37 smallpole         :       771 ( 0.07%)
+  #44 unknown obj       :       523 ( 0.05%)
+  #41 box               :       393 ( 0.03%)
+  #38 lamp              :         3 ( 0.00%)

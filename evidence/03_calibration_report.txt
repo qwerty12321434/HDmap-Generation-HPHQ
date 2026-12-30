@@ -1,0 +1,34 @@
+=== KITTI-360 TIMESTAMP & CALIBRATION REPORT (2013_05_28_drive_0003_sync) ===
+
+1. Timestamps summary:
+  image_00  : N=1031, duration=107.77s, dt min/med/max = 104.25 / 104.62 / 105.08 ms (~9.56 Hz)
+  image_01  : N=1031, duration=107.77s, dt min/med/max = 104.28 / 104.62 / 105.05 ms (~9.56 Hz)
+  velodyne  : N=1031, duration=107.76s, dt min/med/max = 104.32 / 104.61 / 105.02 ms (~9.56 Hz)
+  oxts      : N=1031, duration=107.77s, dt min/med/max = 99.72 / 100.12 / 110.28 ms (~9.99 Hz)
+
+2. Pairwise offset relative to image_00 (ms):
+  image_01   - image_00: min=-0.288, med=0.007, max=0.255, std=0.044 ms
+  velodyne   - image_00: min=-3.358, med=0.780, max=1.209, std=1.086 ms
+  oxts       - image_00: min=-5.022, med=-0.057, max=5.006, std=2.888 ms
+
+3. Intrinsic / Rectification check (perspective.txt):
+  cam_00: S_rect=[1408, 376], K[00][2,2]=0.0, P_rect[00][2,2]=1.0
+    P_rect_00: fx=552.554, fy=552.554, cx=682.049, cy=238.770, Tx=0.000
+    det(R_rect_00)=1.000000
+  cam_01: S_rect=[1408, 376], K[01][2,2]=0.0, P_rect[01][2,2]=1.0
+    P_rect_01: fx=552.554, fy=552.554, cx=682.049, cy=238.770, Tx=-328.319
+    det(R_rect_01)=1.000000
+  Stereo baseline (-P_rect_01[0,3]/fx) = 0.5942 m
+
+4. Extrinsic matrix check (orthonormality & translation norm):
+  calib_cam_to_pose[image_00] : det(R)=1.000000, ||R^T R - I||=1.69e-10, t=[1.5753, 0.0044, -0.65] (|t|=1.7041 m)
+  calib_cam_to_pose[image_01] : det(R)=1.000000, ||R^T R - I||=2.19e-10, t=[1.5977, 0.5981, -0.6488] (|t|=1.8252 m)
+  calib_cam_to_pose[image_02] : det(R)=1.000000, ||R^T R - I||=1.69e-10, t=[0.7264, -0.15, -1.0686] (|t|=1.3008 m)
+  calib_cam_to_pose[image_03] : det(R)=1.000000, ||R^T R - I||=2.08e-10, t=[0.7017, 0.7464, -1.0752] (|t|=1.4851 m)
+  calib_cam_to_velo           : det(R)=1.000000, ||R^T R - I||=6.48e-11, t=[0.8044, 0.2993, -0.177] (|t|=0.8764 m)
+  calib_sick_to_velo          : det(R)=1.000000, ||R^T R - I||=9.58e-11, t=[-0.3971, -0.0091, -0.0707] (|t|=0.4035 m)
+
+5. Consistency check: poses.txt -> cam0_to_world.txt (1010 common frames):
+  max || T_pose_world @ T_cam0_to_pose                  - cam0_to_world || = 1.1107e-02
+  max || T_pose_world @ T_cam0_to_pose @ R_rect_00^-1   - cam0_to_world || = 5.0241e-04
+  max || T_pose_world @ T_cam0_to_pose @ R_rect_00      - cam0_to_world || = 2.2196e-02

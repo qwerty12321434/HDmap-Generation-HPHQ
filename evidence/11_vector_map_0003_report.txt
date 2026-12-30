@@ -1,0 +1,35 @@
+=== PHASE 2 STEP 1: GEOMETRY VECTORIZATION REPORT (2013_05_28_drive_0003_sync) ===
+Runtime           : 16.24 s
+Peak RSS RAM      : 425.7 MB
+Local Origin XYZ  : [3003.498, 367.707, 128.175]
+OXTS<->Pose fit   : angle=0.0016 deg | rmse=0.107 m | max=0.351 m | z_std=0.109 m
+
+--- Extracted Vector Layers ---
+road_boundary     : 2 outer polygons + 9 traffic islands | perimeter = 3384.5 m
+parking_area      : 5 polygons
+lane_marking_line : 303 segments | total marked length = 706.5 m
+lane_divider_chain: 39 grouped divider polylines (196 segs) | total length = 893.1 m
+  - solid hint    : 9
+  - dashed hint   : 30
+lane_marking_poly : 144 compact polygons (arrows, stop-bars, crosswalk fragments)
+ego_trajectory_ref: 690 pts (2.0 m spacing) | length = 1377.9 m
+landmarks_3d      : 149 point instances + 1 guard_rail polylines
+  - lamp          : 9
+  - pole          : 71
+  - smallpole     : 22
+  - traffic_light : 6
+  - traffic_sign  : 41
+
+--- Exported Files ---
+Local GeoJSON     : vector_map_0003_local.geojson (255.1 KB, 653 features)
+WGS84 GeoJSON     : vector_map_0003_wgs84.geojson (290.4 KB, 653 features)
+Lanelet2 OSM      : vector_map_0003_lanelet2.osm (464.8 KB, 1962 nodes, 159 ways)
+
+--- Explicit Assumptions & Limitations (Geometry Stage) ---
+1. Road RGB markings depend on camera visibility (image_00/360 texture); shadowed/occluded asphalt reduces recall.
+2. 0.45 m inward road erosion excludes bright curbs from lane_marking detection, so curb-hugging edge lines may be missed.
+3. lane_divider_chain uses a purely geometric collinear chaining heuristic (gap<=9m, angle<=14deg, lat<=0.40m); not yet validated against groundtruth.
+4. lane_marking_poly groups arrows, crosswalk bars, and short paint fragments without fine semantic classification.
+5. ego_trajectory_ref covers only the lane driven by the survey vehicle, not opposing or turning lanes.
+6. No lane-to-lane connectivity or traffic-light-to-lane topology is encoded yet (deferred to Stage 2/3).
+7. Official data_3d_semantics covers frames 0002..1009; ego_trajectory_ref extends to frame 1030 (~20 frames beyond map end).

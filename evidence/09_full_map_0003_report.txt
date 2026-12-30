@@ -1,0 +1,13 @@
+=== FULL SEQUENCE 3D BASE MAP REPORT (2013_05_28_drive_0003_sync) ===
+Scans accumulated : 202 (step=5, max_range=42.0m, voxel=0.35m)
+Raw filtered pts  : 22,334,604
+Dynamic pts drop  : 106,589 (from 2D semantic dynamic classes in image_00 FOV)
+Final unique pts  : 1,008,788
+Colored by RGB    : 459,279 (45.5%)
+Labeled semantic  : 443,794 (44.0%)
+Static 3D bboxes  : 254
+RGB PLY size      : 25.98 MB
+Semantic PLY size : 25.98 MB
+Web NPZ size      : 0.69 MB (shown 100,879 pts)
+CPU runtime       : 16.11 s
+Peak RSS memory   : 498.6 MB

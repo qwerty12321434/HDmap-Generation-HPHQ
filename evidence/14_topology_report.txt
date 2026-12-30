@@ -1,0 +1,41 @@
+=== PHASE 2 STEP 3: LANELET2 TOPOLOGY REPORT (2013_05_28_drive_0003_sync) ===
+Runtime                : 5.88 s
+Lanelets total         : 104 (55 ego_forward + 49 opposing_inferred)
+  - junction connectors: 2
+Graph edges            : 197 (successor + adjacent_opposite)
+Shared boundary ways   : 159
+Stop lines linked      : 10
+Regulatory elements    : 25
+  - blue_info_rect            : 1
+  - chevron_curve             : 2
+  - direction_ettlingen_ka    : 2
+  - green_left_arrow          : 2
+  - green_straight_arrow      : 1
+  - keep_right                : 2
+  - lane_merge_info           : 1
+  - no_overtaking             : 1
+  - no_trucks                 : 1
+  - ped_bike_path             : 2
+  - red_warning_or_yield_tri  : 2
+  - speed_limit_30            : 1
+  - speed_limit_40            : 1
+  - speed_limit_70            : 1
+  - street_sign               : 1
+  - town_sign_gegenburg       : 1
+  - warning_danger            : 1
+  - yield                     : 2
+
+--- Center Divider Boundary Source Breakdown ---
+  - inferred_from_road_boundary : 21
+  - observed_divider            : 82
+  - virtual_junction            : 1
+
+--- Exported Files ---
+Lanelet2 OSM (full)    : hdmap_0003_lanelet2_full.osm (712.5 KB, 2887 nodes, 274 ways, 129 relations)
+Lane Graph JSON        : lane_graph_0003.json (134.6 KB)
+
+--- Honest Assumptions & Limitations ---
+1. Opposing lanelets are inferred along the main 2-lane corridor sharing the center divider; side arms not traversed by the mapping car are not yet populated.
+2. Inside the big intersection, only the ego traversal connector is generated automatically (other turning movements require manual/multi-trip traces).
+3. Speed limits propagate from visually QA-verified speed_limit signs (70 -> 40 -> 30) with German urban default 50 km/h before the first sign.
+4. Lanelet XML follows Lanelet2 relation/role schema (left, right, centerline, regulatory_element); verify in JOSM/Autoware lanelet2_io before vehicle deployment.

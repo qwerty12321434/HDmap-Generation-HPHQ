@@ -1,0 +1,37 @@
+=== PHASE 2 STEP 2: FINE-GRAINED SEMANTICS REPORT (2013_05_28_drive_0003_sync) ===
+Runtime                : 31.31 s
+Output GeoJSON         : semantic_map_0003_local.geojson (405.7 KB, 893 features)
+
+--- Shadow-Gap Healing ---
+Recovered shadow dashes: 89 (photometric re-scan inside dark shadow)
+Inferred divider bridge: 151 (total = 1687.5 m)
+
+--- Line Markings Breakdown (observed + shadow_recovered) ---
+  - lane_divider_dashed     : 343
+  - lane_divider_solid      : 9
+  - road_marking_other      : 12
+  - stop_line               : 10
+  - transverse_marking      : 7
+  - turning_guide_line      : 11
+
+--- Polygon Markings Breakdown ---
+  - arrow_marking           : 1
+  - stop_line_corner_or_bar : 3
+  - sun_noise_suspect       : 140
+
+--- Traffic Signs (image_00 HSV+Shape heuristic, QA via contact sheet) ---
+  - blue_info_rect              : 8
+  - blue_mandatory_sign         : 2
+  - red_regulatory_sign         : 4
+  - red_warning_or_yield_tri    : 6
+  - unclassified_or_backfacing  : 21
+
+--- Traffic Lights (image_00 active bulb heuristic) ---
+  - tl_green_active             : 4
+  - tl_off_or_backfacing        : 1
+  - tl_uncertain_bright_bg      : 1
+
+--- Notes & Limitations ---
+1. HSV+shape sign labels are coarse heuristic pre-tags (verify visually via 13_traffic_signs_sheet.png; OCR/YOLO/GTSRB classifier needed for exact German VZ codes).
+2. Shadow bridges carry explicit source='inferred_shadow_bridge' so downstream QA/eval distinguishes inferred vs observed geometry.
+3. KITTI-360 image_00 covers forward FOV only; rear-facing signs or occluded lights show 'not_visible_in_cam0'.

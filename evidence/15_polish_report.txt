@@ -1,0 +1,9 @@
+=== PHASE 2 POLISH REPORT (BEFORE vs AFTER, 2013_05_28_drive_0003_sync) ===
+Runtime                     : 1.50 s
+sun_noise_suspect dropped   : 140 polygons
+False stop_lines demoted    : 8 (kept 2 valid lane-aligned stop lines)
+Road boundary turning angle : 45.47 deg -> 10.82 deg (mean dev = 0.731 m)
+Ego centerline turning angle: 1.10 deg -> 0.80 deg (mean dev = 0.117 m, max = 1.767 m)
+Lanelet2 OSM (polished)     : hdmap_0003_lanelet2_polished.osm (1092.9 KB, 4692 nodes, 277 ways, 129 relations)
+Polished GeoJSON            : hdmap_0003_polished.geojson (353.9 KB, 753 features)
+Polished Lane Graph         : lane_graph_0003_polished.json (134.4 KB, 104 lanelets)

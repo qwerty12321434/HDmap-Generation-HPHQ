@@ -1,0 +1,707 @@
+[
+  {
+    "category": "traffic_light",
+    "instance_id": 19003,
+    "best_frame": 787,
+    "best_dist_m": 11.9,
+    "subtype": "tl_off_or_backfacing",
+    "conf": 0.2,
+    "crop_file": "traffic_light_19003_f0787.png",
+    "bbox_uv": [
+      711,
+      95,
+      773,
+      158
+    ]
+  },
+  {
+    "category": "traffic_light",
+    "instance_id": 19007,
+    "best_frame": 777,
+    "best_dist_m": 12.2,
+    "subtype": "tl_green_active",
+    "conf": 1.0,
+    "crop_file": "traffic_light_19007_f0777.png",
+    "bbox_uv": [
+      356,
+      0,
+      417,
+      39
+    ]
+  },
+  {
+    "category": "traffic_light",
+    "instance_id": 19008,
+    "best_frame": 767,
+    "best_dist_m": 11.3,
+    "subtype": "tl_green_active",
+    "conf": 0.43,
+    "crop_file": "traffic_light_19008_f0767.png",
+    "bbox_uv": [
+      173,
+      126,
+      237,
+      162
+    ]
+  },
+  {
+    "category": "traffic_light",
+    "instance_id": 19009,
+    "best_frame": 762,
+    "best_dist_m": 11.9,
+    "subtype": "tl_uncertain_bright_bg",
+    "conf": 0.15,
+    "crop_file": "traffic_light_19009_f0762.png",
+    "bbox_uv": [
+      887,
+      0,
+      949,
+      68
+    ]
+  },
+  {
+    "category": "traffic_light",
+    "instance_id": 19010,
+    "best_frame": 760,
+    "best_dist_m": 14.4,
+    "subtype": "tl_green_active",
+    "conf": 1.0,
+    "crop_file": "traffic_light_19010_f0760.png",
+    "bbox_uv": [
+      714,
+      0,
+      769,
+      49
+    ]
+  },
+  {
+    "category": "traffic_light",
+    "instance_id": 19011,
+    "best_frame": 787,
+    "best_dist_m": 11.9,
+    "subtype": "tl_green_active",
+    "conf": 0.4,
+    "crop_file": "traffic_light_19011_f0787.png",
+    "bbox_uv": [
+      728,
+      90,
+      790,
+      157
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20001,
+    "best_frame": 113,
+    "best_dist_m": 11.9,
+    "subtype": "red_regulatory_sign",
+    "conf": 0.38,
+    "crop_file": "traffic_sign_20001_f0113.png",
+    "bbox_uv": [
+      839,
+      155,
+      901,
+      243
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20002,
+    "best_frame": 97,
+    "best_dist_m": 11.8,
+    "subtype": "blue_info_rect",
+    "conf": 0.73,
+    "crop_file": "traffic_sign_20002_f0097.png",
+    "bbox_uv": [
+      489,
+      177,
+      551,
+      215
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20003,
+    "best_frame": 109,
+    "best_dist_m": 11.2,
+    "subtype": "red_regulatory_sign",
+    "conf": 0.47,
+    "crop_file": "traffic_sign_20003_f0109.png",
+    "bbox_uv": [
+      506,
+      96,
+      570,
+      146
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20004,
+    "best_frame": 54,
+    "best_dist_m": 11.9,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.09,
+    "crop_file": "traffic_sign_20004_f0054.png",
+    "bbox_uv": [
+      2,
+      90,
+      64,
+      151
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20005,
+    "best_frame": 121,
+    "best_dist_m": 11.7,
+    "subtype": "blue_info_rect",
+    "conf": 1.0,
+    "crop_file": "traffic_sign_20005_f0121.png",
+    "bbox_uv": [
+      792,
+      44,
+      873,
+      80
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20006,
+    "best_frame": 122,
+    "best_dist_m": 11.2,
+    "subtype": "blue_mandatory_sign",
+    "conf": 0.99,
+    "crop_file": "traffic_sign_20006_f0122.png",
+    "bbox_uv": [
+      801,
+      62,
+      865,
+      125
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20007,
+    "best_frame": 120,
+    "best_dist_m": 11.6,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.1,
+    "crop_file": "traffic_sign_20007_f0120.png",
+    "bbox_uv": [
+      472,
+      168,
+      535,
+      206
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20008,
+    "best_frame": 232,
+    "best_dist_m": 11.8,
+    "subtype": "red_warning_or_yield_tri",
+    "conf": 0.59,
+    "crop_file": "traffic_sign_20008_f0232.png",
+    "bbox_uv": [
+      1081,
+      147,
+      1143,
+      190
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20009,
+    "best_frame": 232,
+    "best_dist_m": 11.8,
+    "subtype": "red_warning_or_yield_tri",
+    "conf": 0.44,
+    "crop_file": "traffic_sign_20009_f0232.png",
+    "bbox_uv": [
+      1087,
+      100,
+      1149,
+      143
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20011,
+    "best_frame": 53,
+    "best_dist_m": 12.0,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.11,
+    "crop_file": "traffic_sign_20011_f0053.png",
+    "bbox_uv": [
+      307,
+      109,
+      369,
+      147
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20015,
+    "best_frame": 177,
+    "best_dist_m": 11.5,
+    "subtype": "blue_info_rect",
+    "conf": 1.0,
+    "crop_file": "traffic_sign_20015_f0177.png",
+    "bbox_uv": [
+      813,
+      79,
+      881,
+      116
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20016,
+    "best_frame": 261,
+    "best_dist_m": 11.8,
+    "subtype": "red_warning_or_yield_tri",
+    "conf": 0.54,
+    "crop_file": "traffic_sign_20016_f0261.png",
+    "bbox_uv": [
+      857,
+      104,
+      919,
+      142
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20017,
+    "best_frame": 380,
+    "best_dist_m": 11.1,
+    "subtype": "red_regulatory_sign",
+    "conf": 0.32,
+    "crop_file": "traffic_sign_20017_f0380.png",
+    "bbox_uv": [
+      1166,
+      116,
+      1230,
+      172
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20018,
+    "best_frame": 380,
+    "best_dist_m": 12.0,
+    "subtype": "red_warning_or_yield_tri",
+    "conf": 0.46,
+    "crop_file": "traffic_sign_20018_f0380.png",
+    "bbox_uv": [
+      1127,
+      114,
+      1189,
+      157
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20020,
+    "best_frame": 391,
+    "best_dist_m": 10.9,
+    "subtype": "blue_info_rect",
+    "conf": 0.91,
+    "crop_file": "traffic_sign_20020_f0391.png",
+    "bbox_uv": [
+      872,
+      105,
+      938,
+      152
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20021,
+    "best_frame": 413,
+    "best_dist_m": 11.8,
+    "subtype": "red_warning_or_yield_tri",
+    "conf": 0.32,
+    "crop_file": "traffic_sign_20021_f0413.png",
+    "bbox_uv": [
+      852,
+      84,
+      914,
+      127
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20022,
+    "best_frame": 609,
+    "best_dist_m": 11.0,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.0,
+    "crop_file": "traffic_sign_20022_f0609.png",
+    "bbox_uv": [
+      383,
+      125,
+      448,
+      161
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20023,
+    "best_frame": 613,
+    "best_dist_m": 11.4,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.05,
+    "crop_file": "traffic_sign_20023_f0613.png",
+    "bbox_uv": [
+      1163,
+      137,
+      1227,
+      184
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20025,
+    "best_frame": 609,
+    "best_dist_m": 11.9,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.08,
+    "crop_file": "traffic_sign_20025_f0609.png",
+    "bbox_uv": [
+      936,
+      104,
+      1001,
+      162
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20026,
+    "best_frame": 609,
+    "best_dist_m": 11.3,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.07,
+    "crop_file": "traffic_sign_20026_f0609.png",
+    "bbox_uv": [
+      940,
+      105,
+      1003,
+      164
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20028,
+    "best_frame": 621,
+    "best_dist_m": 11.4,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.41,
+    "crop_file": "traffic_sign_20028_f0621.png",
+    "bbox_uv": [
+      932,
+      32,
+      1102,
+      163
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20031,
+    "best_frame": 693,
+    "best_dist_m": 12.1,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.05,
+    "crop_file": "traffic_sign_20031_f0693.png",
+    "bbox_uv": [
+      999,
+      202,
+      1060,
+      238
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20032,
+    "best_frame": 692,
+    "best_dist_m": 12.0,
+    "subtype": "blue_info_rect",
+    "conf": 0.37,
+    "crop_file": "traffic_sign_20032_f0692.png",
+    "bbox_uv": [
+      951,
+      105,
+      1103,
+      186
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20033,
+    "best_frame": 760,
+    "best_dist_m": 13.9,
+    "subtype": "blue_info_rect",
+    "conf": 0.43,
+    "crop_file": "traffic_sign_20033_f0760.png",
+    "bbox_uv": [
+      940,
+      0,
+      1050,
+      75
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20034,
+    "best_frame": 791,
+    "best_dist_m": 15.7,
+    "subtype": "blue_mandatory_sign",
+    "conf": 0.31,
+    "crop_file": "traffic_sign_20034_f0791.png",
+    "bbox_uv": [
+      1106,
+      0,
+      1203,
+      86
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20035,
+    "best_frame": 786,
+    "best_dist_m": 11.2,
+    "subtype": "blue_info_rect",
+    "conf": 0.57,
+    "crop_file": "traffic_sign_20035_f0786.png",
+    "bbox_uv": [
+      785,
+      168,
+      849,
+      215
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20037,
+    "best_frame": 882,
+    "best_dist_m": 12.2,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.02,
+    "crop_file": "traffic_sign_20037_f0882.png",
+    "bbox_uv": [
+      956,
+      132,
+      1016,
+      168
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20038,
+    "best_frame": 867,
+    "best_dist_m": 11.3,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.11,
+    "crop_file": "traffic_sign_20038_f0867.png",
+    "bbox_uv": [
+      890,
+      66,
+      954,
+      123
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20040,
+    "best_frame": 757,
+    "best_dist_m": 11.0,
+    "subtype": "red_regulatory_sign",
+    "conf": 0.32,
+    "crop_file": "traffic_sign_20040_f0757.png",
+    "bbox_uv": [
+      982,
+      185,
+      1056,
+      257
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20042,
+    "best_frame": 814,
+    "best_dist_m": 11.4,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.03,
+    "crop_file": "traffic_sign_20042_f0814.png",
+    "bbox_uv": [
+      792,
+      178,
+      855,
+      217
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20043,
+    "best_frame": 769,
+    "best_dist_m": 11.7,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.06,
+    "crop_file": "traffic_sign_20043_f0769.png",
+    "bbox_uv": [
+      85,
+      0,
+      204,
+      94
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20044,
+    "best_frame": 766,
+    "best_dist_m": 11.7,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.09,
+    "crop_file": "traffic_sign_20044_f0766.png",
+    "bbox_uv": [
+      195,
+      79,
+      257,
+      118
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20048,
+    "best_frame": 741,
+    "best_dist_m": 12.2,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.0,
+    "crop_file": "traffic_sign_20048_f0741.png",
+    "bbox_uv": [
+      70,
+      128,
+      131,
+      178
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20049,
+    "best_frame": 754,
+    "best_dist_m": 11.4,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.0,
+    "crop_file": "traffic_sign_20049_f0754.png",
+    "bbox_uv": [
+      0,
+      113,
+      59,
+      153
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20050,
+    "best_frame": 881,
+    "best_dist_m": 10.9,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.08,
+    "crop_file": "traffic_sign_20050_f0881.png",
+    "bbox_uv": [
+      929,
+      100,
+      996,
+      137
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20051,
+    "best_frame": 882,
+    "best_dist_m": 12.2,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.07,
+    "crop_file": "traffic_sign_20051_f0882.png",
+    "bbox_uv": [
+      955,
+      107,
+      1015,
+      145
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20054,
+    "best_frame": 958,
+    "best_dist_m": 12.1,
+    "subtype": "red_warning_or_yield_tri",
+    "conf": 0.56,
+    "crop_file": "traffic_sign_20054_f0958.png",
+    "bbox_uv": [
+      937,
+      100,
+      998,
+      139
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20055,
+    "best_frame": 958,
+    "best_dist_m": 12.1,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.03,
+    "crop_file": "traffic_sign_20055_f0958.png",
+    "bbox_uv": [
+      938,
+      126,
+      999,
+      172
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20056,
+    "best_frame": 928,
+    "best_dist_m": 11.4,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.01,
+    "crop_file": "traffic_sign_20056_f0928.png",
+    "bbox_uv": [
+      397,
+      102,
+      461,
+      138
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20057,
+    "best_frame": 928,
+    "best_dist_m": 11.3,
+    "subtype": "unclassified_or_backfacing",
+    "conf": 0.01,
+    "crop_file": "traffic_sign_20057_f0928.png",
+    "bbox_uv": [
+      396,
+      130,
+      460,
+      175
+    ]
+  },
+  {
+    "category": "traffic_sign",
+    "instance_id": 20059,
+    "best_frame": 892,
+    "best_dist_m": 10.8,
+    "subtype": "blue_info_rect",
+    "conf": 1.0,
+    "crop_file": "traffic_sign_20059_f0892.png",
+    "bbox_uv": [
+      877,
+      79,
+      943,
+      122
+    ]
+  }
+]

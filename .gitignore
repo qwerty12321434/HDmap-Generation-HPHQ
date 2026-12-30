@@ -1,0 +1,19 @@
+# Heavy raw datasets & local virtual environment (never commit)
+data/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Download archives & resume metadata
+*.zip
+*.done_chunks
+
+# Large generated point clouds in evidence/ (keep repo lightweight ~45 MB)
+evidence/*.ply
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

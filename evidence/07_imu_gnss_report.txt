@@ -1,0 +1,32 @@
+=== IMU / GNSS / 3D BBOX TOPOLOGY REPORT (2013_05_28_drive_0003_sync) ===
+
+1. OXTS frame count: 1031
+   lat range: [48.980094, 48.988314] deg
+   lon range: [8.461992, 8.470944] deg
+   alt range: [119.80, 136.84] m
+   roll  range: [-5.01, 3.09] deg
+   pitch range: [-6.78, 2.94] deg
+   yaw   range: [-177.61, 179.28] deg
+   IMU Accelerations (m/s^2):
+     ax: min=-3.365, med=0.598, max=2.321, std=0.873
+     ay: min=-1.942, med=0.083, max=4.137, std=1.010
+     az: min=8.278, med=9.795, max=11.125, std=0.352
+   IMU Angular rates (rad/s):
+     wx: min=-0.0954, med=-0.0001, max=0.1061, std=0.0240
+     wy: min=-0.1003, med=-0.0003, max=0.0652, std=0.0205
+     wz: min=-0.1960, med=0.0071, max=0.5364, std=0.1246
+   GNSS quality / modes:
+     pos_accuracy (m)  : min=0.0135, med=0.0163, max=0.1612
+     vel_accuracy (m/s): min=0.0106, med=0.0127, max=0.0375
+     numsats           : min=4, med=11, max=15
+     navstat counts    : {4: 1031}
+     posmode counts    : {6: 829, 5: 119, 4: 83}
+     velmode counts    : {6: 822, 5: 124, 0: 11, 4: 74}
+     orimode counts    : {0: 1027, 1: 4}
+
+2. 3D BBox XML tags (2013_05_28_drive_0003_sync.xml): ['category', 'dynamic', 'end_frame', 'faces', 'index', 'instanceId', 'label', 'semanticId', 'semanticId_orig', 'start_frame', 'timestamp', 'transform', 'vertices']
+   Topology/lane-specific tags found: [] (count=0)
+
+3. Static 3D BBox objects inside base map region (280..380): {'bigPole': 21, 'lamp': 12, 'unknownObject': 5, 'trafficSign': 7, 'car': 3, 'building': 2, 'garage': 2}
+
+4. Script runtime: 5.57 s, Peak RSS memory: 356.9 MB
