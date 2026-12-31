@@ -148,13 +148,18 @@
     <div class="card" style="margin-bottom:12px;">
       <div class="toolbar">
         <strong>Chế độ xem:</strong>
-        <button class="btn cam-mode active" data-mode="image_00">image_00 (Trái)</button>
-        <button class="btn cam-mode" data-mode="image_01">image_01 (Phải)</button>
-        <button class="btn cam-mode" data-mode="stereo">Stereo (Cả 2)</button>
+        <button class="btn cam-mode active" data-mode="image_00">cam0 (Trước T)</button>
+        <button class="btn cam-mode" data-mode="image_01">cam1 (Trước P)</button>
+        <button class="btn cam-mode" data-mode="image_02">cam2 (Fisheye T)</button>
+        <button class="btn cam-mode" data-mode="image_03">cam3 (Fisheye P)</button>
+        <button class="btn cam-mode" data-mode="stereo">Stereo</button>
+        <button class="btn cam-mode" data-mode="quad4">4 Cam (360°)</button>
         <button class="btn cam-mode" data-mode="semantic_rgb">2D Semantic</button>
         <button class="btn cam-mode" data-mode="overlay">RGB + Semantic</button>
-        <button class="btn cam-mode" data-mode="lidar_depth">LiDAR → Ảnh (Depth)</button>
-        <button class="btn cam-mode" data-mode="lidar_intensity">LiDAR → Ảnh (Intensity)</button>
+        <button class="btn cam-mode" data-mode="lidar_depth">cam0 + LiDAR</button>
+        <button class="btn cam-mode" data-mode="lidar_intensity">cam0 + Int</button>
+        <button class="btn cam-mode" data-mode="lidar_f02">cam2 + LiDAR</button>
+        <button class="btn cam-mode" data-mode="lidar_f03">cam3 + LiDAR</button>
         <label class="hint" id="alphaWrap" style="display:none;">Độ mờ <input type="range" id="alphaSlider" min="0.1" max="0.9" step="0.05" value="0.48" style="width:80px;"></label>
         <label class="hint" id="dotWrap" style="display:none;">Cỡ điểm <input type="range" id="dotSlider" min="1" max="3" step="1" value="2" style="width:65px;"></label>
       </div>
@@ -469,7 +474,12 @@
       </div>
       <div class="fm-panel" id="o3dCam2dPanel" style="display:none;margin-bottom:8px;padding:8px 10px;border-color:rgba(74,222,128,0.45);">
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;">
-          <strong style="font-size:12px;color:#4ade80;">📷 Vẽ 2D từ Camera (`image_00`) → tự chiếu lên 3D (`road #7`):</strong>
+          <strong style="font-size:12px;color:#4ade80;">📷 Vẽ 2D (4 Camera → 3D `road #7`):</strong>
+          <button class="btn o3d-cam-sel active" data-cam="image_00" style="padding:2px 6px;font-size:11px;">cam0 (T)</button>
+          <button class="btn o3d-cam-sel" data-cam="image_01" style="padding:2px 6px;font-size:11px;">cam1 (P)</button>
+          <button class="btn o3d-cam-sel" data-cam="image_02" style="padding:2px 6px;font-size:11px;">cam2 (Fisheye T)</button>
+          <button class="btn o3d-cam-sel" data-cam="image_03" style="padding:2px 6px;font-size:11px;">cam3 (Fisheye P)</button>
+          <span style="width:4px;"></span>
           <button class="btn" id="o3dCamPrevBtn" style="padding:2px 7px;">←</button>
           <input type="range" id="o3dCamSlider" min="0" max="{{ n_frames - 1 }}" value="760" style="width:140px;" />
           <span class="hint">f=<b id="o3dCamFrameTxt">760</b></span>
@@ -488,8 +498,10 @@
           <button class="btn primary" id="o3dCamPushBtn" style="padding:2px 9px;font-size:11.5px;">✓ Đưa lên 3D</button>
           <label class="hint"><input type="checkbox" id="o3dCamShowProj" checked> Chiếu nét 3D lên ảnh</label>
         </div>
-        <canvas id="o3dCam2dCanvas" width="1408" height="376" style="width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:6px;cursor:crosshair;background:#090d12;"></canvas>
-        <div class="hint" id="o3dCam2dStatus" style="margin-top:4px;min-height:15px;">Bấm trực tiếp lên vạch sơn trên ảnh Camera (dùng chung nhãn phía trên) → double-click hoặc bấm <b>✓ Đưa lên 3D</b>. Nên vẽ cự ly &lt; 22 m cho độ chính xác cm!</div>
+        <div style="text-align:center;background:#090d12;border:1px solid var(--border);border-radius:6px;overflow:hidden;">
+          <canvas id="o3dCam2dCanvas" width="1408" height="376" style="max-width:100%;max-height:540px;width:auto;height:auto;display:block;margin:0 auto;cursor:crosshair;background:#090d12;"></canvas>
+        </div>
+        <div class="hint" id="o3dCam2dStatus" style="margin-top:4px;min-height:15px;">Chọn cam0/1 (trước, chuẩn &lt;22 m) hoặc cam2/3 (fisheye MEI hai bên, chuẩn &lt;14 m) → bấm thẳng lên vạch sơn → double-click / <b>✓ Đưa lên 3D</b>.</div>
       </div>
       <div class="hint" id="o3dStats" style="margin-bottom:4px;">Chọn sequence và window (hoặc bấm 🔥 100% Ngã tư). <b>3D Orbit:</b> kéo trái = xoay · Shift/chuột phải = di chuyển · cuộn = zoom.</div>
       <div class="hint" id="o3dPointProbe" style="margin-bottom:5px;font-family:ui-monospace,monospace;min-height:17px;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Rê chuột lên point để soi tọa độ XYZ, RGB, Confidence, Visibility từng điểm.</div>
@@ -817,8 +829,18 @@ function renderCamera(fid) {
     box.innerHTML = `
       <div class="img-box"><div class="img-title"><span>image_00 (Left Rectified)</span></div><img src="/api/image/${fid}?mode=image_00" /></div>
       <div class="img-box"><div class="img-title"><span>image_01 (Right Rectified)</span></div><img src="/api/image/${fid}?mode=image_01" /></div>`;
+  } else if (camMode === 'quad4') {
+    box.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="img-box"><div class="img-title"><span>cam0 (Trước trái · 1408×376)</span></div><img src="/api/image/${fid}?mode=image_00" /></div>
+        <div class="img-box"><div class="img-title"><span>cam1 (Trước phải · 1408×376)</span></div><img src="/api/image/${fid}?mode=image_01" /></div>
+        <div class="img-box"><div class="img-title"><span>cam2 (Fisheye trái · 1400×1400)</span></div><img src="/api/image/${fid}?mode=image_02" style="max-height:460px;object-fit:contain;margin:0 auto;display:block;" /></div>
+        <div class="img-box"><div class="img-title"><span>cam3 (Fisheye phải · 1400×1400)</span></div><img src="/api/image/${fid}?mode=image_03" style="max-height:460px;object-fit:contain;margin:0 auto;display:block;" /></div>
+      </div>`;
   } else {
-    box.innerHTML = `<div class="img-box"><img src="/api/image/${fid}?mode=${camMode}&alpha=${alpha}&dot=${dot}" alt="${camMode}" /></div>`;
+    const fisheyeStyle = (camMode === 'image_02' || camMode === 'image_03' || camMode === 'lidar_f02' || camMode === 'lidar_f03')
+      ? ' style="max-height:680px;width:auto;max-width:100%;margin:0 auto;display:block;"' : '';
+    box.innerHTML = `<div class="img-box"><img src="/api/image/${fid}?mode=${camMode}&alpha=${alpha}&dot=${dot}" alt="${camMode}"${fisheyeStyle} /></div>`;
   }
 }
 
@@ -1993,10 +2015,11 @@ $('o3dAnnClearBtn').onclick = async () => {
   refreshO3dCamProj();
 };
 
-// ---- 2D CAMERA (image_00) DRAWING -> 3D ROAD RAY-CAST + MULTI-VIEW VERIFY ----
+// ---- 2D CAMERA (4 CAMS: image_00..03 incl. MEI fisheye!) -> 3D ROAD RAY-CAST + MULTI-VIEW VERIFY ----
 let o3dCamFrame = 760;
+let o3dCamName = 'image_00'; // image_00 | image_01 | image_02 | image_03
 let o3dCamMode = 'polyline'; // polyline | polygon
-let o3dCamDraftUv = []; // [[u, v], ...] in native 1408x376 coords
+let o3dCamDraftUv = []; // [[u, v], ...] in native pixel coords
 let o3dCamImg = new Image();
 let o3dCamImgReady = false;
 let o3dCamProjSegs = [];
@@ -2059,7 +2082,7 @@ async function refreshO3dCamProj() {
   }
   const res = await fetch('/api/cam2d/project', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ frame: o3dCamFrame, features: o3dTrialFeatures }),
+    body: JSON.stringify({ frame: o3dCamFrame, cam: o3dCamName, features: o3dTrialFeatures }),
   });
   if (res.ok) {
     const j = await res.json();
@@ -2072,11 +2095,18 @@ function setO3dCamFrame(fid) {
   o3dCamFrame = Math.max(0, Math.min(N_FRAMES - 1, parseInt(fid, 10) || 760));
   $('o3dCamSlider').value = o3dCamFrame;
   $('o3dCamFrameTxt').textContent = o3dCamFrame;
+  const cvs = $('o3dCam2dCanvas');
+  const isFish = (o3dCamName === 'image_02' || o3dCamName === 'image_03');
+  const targetW = isFish ? 1400 : 1408;
+  const targetH = isFish ? 1400 : 376;
+  if (cvs.width !== targetW || cvs.height !== targetH) {
+    cvs.width = targetW; cvs.height = targetH;
+  }
   o3dCamDraftUv = [];
   o3dCamImgReady = false;
   o3dCamImg = new Image();
   o3dCamImg.onload = () => { o3dCamImgReady = true; refreshO3dCamProj(); };
-  o3dCamImg.src = `/api/image/${o3dCamFrame}?mode=image_00`;
+  o3dCamImg.src = `/api/image/${o3dCamFrame}?mode=${o3dCamName}`;
 }
 
 async function pushO3dCamDraftTo3D() {
@@ -2086,16 +2116,16 @@ async function pushO3dCamDraftTo3D() {
     $('o3dCam2dStatus').textContent = `Cần ít nhất ${minPts} điểm trên ảnh để chiếu ${o3dCamMode}.`;
     return;
   }
-  $('o3dCam2dStatus').textContent = 'Đang bắn tia (ray-cast) cắt mặt đường road #7...';
+  $('o3dCam2dStatus').textContent = `Đang bắn tia (${o3dCamName}) cắt mặt đường road #7...`;
   const res = await fetch('/api/cam2d/raycast', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ frame: o3dCamFrame, points_uv: o3dCamDraftUv, max_dist: 45 }),
+    body: JSON.stringify({ frame: o3dCamFrame, cam: o3dCamName, points_uv: o3dCamDraftUv, max_dist: 45 }),
   });
   const j = await res.json();
   if (!res.ok) { $('o3dCam2dStatus').textContent = j.error || 'Lỗi ray-cast.'; return; }
   const good = (j.points || []).filter(p => p.ok && p.xyz);
   if (good.length < minPts) {
-    $('o3dCam2dStatus').textContent = `Chỉ ${good.length}/${o3dCamDraftUv.length} điểm chạm mặt đường hợp lệ (tránh bấm trên đường chân trời hoặc quá xa > 45 m).`;
+    $('o3dCam2dStatus').textContent = `Chỉ ${good.length}/${o3dCamDraftUv.length} điểm chạm mặt đường hợp lệ (tránh bấm ngoài vòng tròn fisheye / trên chân trời / > 45 m).`;
     return;
   }
   const maxD = Math.max(...good.map(p => p.dist_m));
@@ -2109,15 +2139,24 @@ async function pushO3dCamDraftTo3D() {
   o3dTrialFeatures.push({
     type: 'Feature',
     geometry: isPoly ? { type: 'Polygon', coordinates: [coords] } : { type: 'LineString', coordinates: coords },
-    properties: { id: `cam2d_${lbl}_f${o3dCamFrame}_${uid}`, label: lbl, kind: isPoly ? 'polygon' : 'polyline', source: 'cam2d_raycast', frame: o3dCamFrame, max_dist_m: maxD },
+    properties: { id: `${o3dCamName}_${lbl}_f${o3dCamFrame}_${uid}`, label: lbl, kind: isPoly ? 'polygon' : 'polyline', source: `cam2d_${o3dCamName}`, frame: o3dCamFrame, max_dist_m: maxD },
   });
   o3dCamDraftUv = [];
-  const warn = maxD > 22.0 ? ` · ⚠ xa nhất ${maxD.toFixed(1)}m (>22m dễ lệch phối cảnh, hãy soi lại ở khung 3D dưới!)` : ` · cự ly tối đa ${maxD.toFixed(1)}m (rất chuẩn!)`;
-  $('o3dCam2dStatus').textContent = `✓ Đã đưa ${good.length} đỉnh lên 3D (chạm road #7: ${roadHits}/${good.length})${warn} — đổi frame 755/775 để kiểm chứng độ bám!`;
-  updateO3dAnnStatus(`Đã chiếu nét "${lbl}" từ ảnh f=${o3dCamFrame} lên 3D.`);
+  const lim = (o3dCamName === 'image_02' || o3dCamName === 'image_03') ? 14.0 : 22.0;
+  const warn = maxD > lim ? ` · ⚠ xa nhất ${maxD.toFixed(1)}m (>${lim}m dễ lệch phối cảnh, hãy soi lại trên 3D!)` : ` · cự ly tối đa ${maxD.toFixed(1)}m (rất chuẩn!)`;
+  $('o3dCam2dStatus').textContent = `✓ [${o3dCamName}] Đã đưa ${good.length} đỉnh lên 3D (chạm road #7: ${roadHits}/${good.length})${warn} — đổi cam/frame để kiểm chứng chéo!`;
+  updateO3dAnnStatus(`Đã chiếu nét "${lbl}" từ ${o3dCamName} f=${o3dCamFrame} lên 3D.`);
   drawOfficial3D();
   refreshO3dCamProj();
 }
+
+document.querySelectorAll('.o3d-cam-sel').forEach(b => {
+  b.onclick = () => {
+    o3dCamName = b.dataset.cam;
+    document.querySelectorAll('.o3d-cam-sel').forEach(x => x.classList.toggle('active', x === b));
+    setO3dCamFrame(o3dCamFrame);
+  };
+});
 
 $('o3dCam2dToggleBtn').onclick = () => {
   const panel = $('o3dCam2dPanel');
