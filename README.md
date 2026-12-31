@@ -71,3 +71,21 @@ python src/kitti360_viewer/app.py
 # Hoac xem nhanh 100% 1,147,483 diem Official 3D tai nga tu lon (chi can data_3d_semantics + data_poses)
 python src/open_junction_compare_o3d.py --mode official --color rgb
 ```
+
+## 4. Hình ảnh Base Map & Minh chứng (Phase 1 / Thử nghiệm thăm dò)
+
+| Base Map RGB toàn tuyến (~1.38 km) | Ngã tư lớn — 3D Semantic (top-down) |
+| :---: | :---: |
+| ![Base Map 1.38 km RGB](evidence/basemap_screenshots/basemap_03_corridor_1_38km_rgb_overview.jpg) | ![Junction Semantic](evidence/basemap_screenshots/basemap_01_junction_semantic_topdown.jpg) |
+
+| Ngã tư lớn — 3D Orbit RGB (100% point cloud) | Trình xem 4 Camera (Pinhole + Fisheye MEI) ↔ 3D |
+| :---: | :---: |
+| ![Junction 3D RGB](evidence/basemap_screenshots/basemap_02_junction_rgb_3d_orbit.jpg) | ![4-Cam 2D to 3D Viewer](evidence/basemap_screenshots/basemap_04_four_cam_2d_to_3d_viewer.jpg) |
+
+### Kiểm chứng chiếu đa camera (`image_00/01` Pinhole + `image_02/03` Fisheye MEI)
+
+| Chiếu LiDAR lên 2 Camera Fisheye MEI | Chiếu đồng thời nét 3D mẫu lên cả 4 Camera |
+| :---: | :---: |
+| ![Fisheye MEI LiDAR Projection](evidence/20_fisheye_mei_proof.png) | ![4-Cam Projection Proof](evidence/21_four_cam_projection_proof.png) |
+
+*(Tất cả ảnh báo cáo và thử nghiệm thăm dò khác nằm trong thư mục `evidence/`.)*

@@ -9,6 +9,7 @@ import gc
 from io import BytesIO
 import json
 from pathlib import Path
+import re
 import resource
 import sys
 import threading
@@ -155,10 +156,13 @@ TS_STR, TS_SEC = {}, {}
 for name, rel in [
     ("image_00", ROOT / "data_2d_raw" / SEQ / "image_00" / "timestamps.txt"),
     ("image_01", ROOT / "data_2d_raw" / SEQ / "image_01" / "timestamps.txt"),
+    ("image_02", ROOT / "data_2d_raw" / SEQ / "image_02" / "timestamps.txt"),
+    ("image_03", ROOT / "data_2d_raw" / SEQ / "image_03" / "timestamps.txt"),
     ("velodyne", ROOT / "data_3d_raw" / SEQ / "velodyne_points" / "timestamps.txt"),
     ("oxts", ROOT / "data_poses" / SEQ / "oxts" / "timestamps.txt"),
 ]:
-    TS_STR[name], TS_SEC[name] = parse_ts_file(rel)
+    if rel.is_file():
+        TS_STR[name], TS_SEC[name] = parse_ts_file(rel)
 
 N_FRAMES = len(TS_STR["image_00"])
 CAM_TO_POSE = load_cam_to_pose(ROOT / "calibration" / "calib_cam_to_pose.txt")
@@ -169,6 +173,90 @@ PERSP = load_perspective(ROOT / "calibration" / "perspective.txt")
 R_RECT_00 = np.eye(4, dtype=np.float64)
 R_RECT_00[:3, :3] = PERSP["R_rect_00"].reshape(3, 3)
 P_RECT_00 = PERSP["P_rect_00"].reshape(3, 4)
+P_RECT_01 = PERSP["P_RECT_01".lower()].reshape(3, 4) if "p_rect_01" in PERSP else PERSP["P_rect_01"].reshape(3, 4)
+
+
+def _parse_mei_yaml(path: Path) -> dict | None:
+    if not path.is_file():
+        return None
+    txt = path.read_text(encoding="utf-8")
+    out = {}
+    for k in ("image_width", "image_height", "xi", "k1", "k2", "p1", "p2", "gamma1", "gamma2", "u0", "v0"):
+        m = re.search(rf"{k}:\s*([0-9eE+\-\.]+)", txt)
+        if not m:
+            return None
+        out[k] = float(m.group(1))
+    return out
+
+
+MEI_CAMS = {
+    name: _parse_mei_yaml(ROOT / "calibration" / f"{name}.yaml")
+    for name in ("image_02", "image_03")
+}
+
+
+def mei_project(p_cam: np.ndarray, c: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """MEI omnidirectional forward projection: (N,3) camera pts -> (u, v, valid)."""
+    if len(p_cam) == 0:
+        z0 = np.zeros(0, dtype=np.float64)
+        return z0, z0, np.zeros(0, dtype=bool)
+    r = np.linalg.norm(p_cam, axis=1)
+    ok = r > 0.2
+    xs = np.zeros(len(p_cam), dtype=np.float64)
+    ys = np.zeros(len(p_cam), dtype=np.float64)
+    zs = np.zeros(len(p_cam), dtype=np.float64)
+    xs[ok] = p_cam[ok, 0] / r[ok]
+    ys[ok] = p_cam[ok, 1] / r[ok]
+    zs[ok] = p_cam[ok, 2] / r[ok]
+    denom = zs + c["xi"]
+    ok &= (denom > 0.1) & (zs > -0.25)
+    mx = np.zeros(len(p_cam), dtype=np.float64)
+    my = np.zeros(len(p_cam), dtype=np.float64)
+    mx[ok] = xs[ok] / denom[ok]
+    my[ok] = ys[ok] / denom[ok]
+    r2 = mx * mx + my * my
+    rad = 1.0 + c["k1"] * r2 + c["k2"] * r2 * r2
+    mxd = mx * rad + 2.0 * c["p1"] * mx * my + c["p2"] * (r2 + 2.0 * mx * mx)
+    myd = my * rad + c["p1"] * (r2 + 2.0 * my * my) + 2.0 * c["p2"] * mx * my
+    u = c["gamma1"] * mxd + c["u0"]
+    v = c["gamma2"] * myd + c["v0"]
+    ok &= (u >= 0.0) & (u < c["image_width"]) & (v >= 0.0) & (v < c["image_height"])
+    return u, v, ok
+
+
+def mei_unproject(u: np.ndarray, v: np.ndarray, c: dict) -> tuple[np.ndarray, np.ndarray]:
+    """MEI omnidirectional inverse via damped 2x2 Newton: (u,v) -> (unit ray (N,3), valid)."""
+    mxd = (u - c["u0"]) / c["gamma1"]
+    myd = (v - c["v0"]) / c["gamma2"]
+    mx = mxd * 0.8
+    my = myd * 0.8
+    k1, k2, p1, p2 = c["k1"], c["k2"], c["p1"], c["p2"]
+    for _ in range(18):
+        r2 = mx * mx + my * my
+        rad = 1.0 + k1 * r2 + k2 * r2 * r2
+        drad = 2.0 * k1 + 4.0 * k2 * r2
+        fx = mx * rad + 2.0 * p1 * mx * my + p2 * (r2 + 2.0 * mx * mx) - mxd
+        fy = my * rad + p1 * (r2 + 2.0 * my * my) + 2.0 * p2 * mx * my - myd
+        j11 = rad + mx * mx * drad + 2.0 * p1 * my + 6.0 * p2 * mx
+        j12 = mx * my * drad + 2.0 * p1 * mx + 2.0 * p2 * my
+        j22 = rad + my * my * drad + 6.0 * p1 * my + 2.0 * p2 * mx
+        det = j11 * j22 - j12 * j12
+        good = np.abs(det) > 1e-12
+        safe_det = np.where(good, det, 1.0)
+        dmx = np.where(good, (j22 * fx - j12 * fy) / safe_det, 0.0)
+        dmy = np.where(good, (-j12 * fx + j11 * fy) / safe_det, 0.0)
+        mx -= np.clip(dmx, -0.25, 0.25)
+        my -= np.clip(dmy, -0.25, 0.25)
+    r2 = mx * mx + my * my
+    rad = 1.0 + k1 * r2 + k2 * r2 * r2
+    fx = mx * rad + 2.0 * p1 * mx * my + p2 * (r2 + 2.0 * mx * mx) - mxd
+    fy = my * rad + p1 * (r2 + 2.0 * my * my) + 2.0 * p2 * mx * my - myd
+    disc = 1.0 + (1.0 - c["xi"] ** 2) * r2
+    ok = (np.hypot(fx, fy) < 1e-4) & (disc >= 0.0)
+    fact = (c["xi"] + np.sqrt(np.maximum(disc, 0.0))) / (r2 + 1.0)
+    d = np.column_stack([fact * mx, fact * my, fact - c["xi"]])
+    ok &= d[:, 2] > -0.25
+    return d, ok
 
 POSES = load_poses(ROOT / "data_poses" / SEQ / "poses.txt")
 ORIGIN = POSES[min(POSES.keys())][:3, 3].copy()
@@ -266,6 +354,8 @@ def api_frame(fid: int):
         return jsonify({"error": "out of range"}), 404
     p0 = ROOT / "data_2d_raw" / SEQ / "image_00" / "data_rect" / f"{fid:010d}.png"
     p1 = ROOT / "data_2d_raw" / SEQ / "image_01" / "data_rect" / f"{fid:010d}.png"
+    p2 = ROOT / "data_2d_raw" / SEQ / "image_02" / "data_rgb" / f"{fid:010d}.png"
+    p3 = ROOT / "data_2d_raw" / SEQ / "image_03" / "data_rgb" / f"{fid:010d}.png"
     pb = ROOT / "data_3d_raw" / SEQ / "velodyne_points" / "data" / f"{fid:010d}.bin"
     ps = ROOT / "data_2d_semantics" / "train" / SEQ / "image_00" / "semantic" / f"{fid:010d}.png"
 
@@ -300,7 +390,7 @@ def api_frame(fid: int):
             })
 
     img_meta = {}
-    for k, p in [("image_00", p0), ("image_01", p1)]:
+    for k, p in [("image_00", p0), ("image_01", p1), ("image_02", p2), ("image_03", p3)]:
         if p.is_file():
             img = cv2.imread(str(p))
             h, w, c = img.shape
@@ -320,19 +410,25 @@ def api_frame(fid: int):
         }
 
     t0 = TS_SEC["image_00"][fid]
+    ts_map = {
+        "image_00": TS_STR["image_00"][fid],
+        "image_01": TS_STR["image_01"][fid],
+        "velodyne": TS_STR["velodyne"][fid],
+        "oxts": TS_STR["oxts"][fid],
+    }
+    off_map = {
+        "image_01": round((TS_SEC["image_01"][fid] - t0) * 1000.0, 3),
+        "velodyne": round((TS_SEC["velodyne"][fid] - t0) * 1000.0, 3),
+        "oxts": round((TS_SEC["oxts"][fid] - t0) * 1000.0, 3),
+    }
+    for fc in ("image_02", "image_03"):
+        if fc in TS_STR and fid < len(TS_STR[fc]):
+            ts_map[fc] = TS_STR[fc][fid]
+            off_map[fc] = round((TS_SEC[fc][fid] - t0) * 1000.0, 3)
     return jsonify({
         "frame": fid,
-        "timestamps": {
-            "image_00": TS_STR["image_00"][fid],
-            "image_01": TS_STR["image_01"][fid],
-            "velodyne": TS_STR["velodyne"][fid],
-            "oxts": TS_STR["oxts"][fid],
-        },
-        "offsets_ms": {
-            "image_01": round((TS_SEC["image_01"][fid] - t0) * 1000.0, 3),
-            "velodyne": round((TS_SEC["velodyne"][fid] - t0) * 1000.0, 3),
-            "oxts": round((TS_SEC["oxts"][fid] - t0) * 1000.0, 3),
-        },
+        "timestamps": ts_map,
+        "offsets_ms": off_map,
         "has_pose": fid in POSES,
         "pose": pose_info,
         "has_semantic": ps.is_file(),
@@ -369,12 +465,45 @@ def api_image(fid: int):
 
     p0 = ROOT / "data_2d_raw" / SEQ / "image_00" / "data_rect" / f"{fid:010d}.png"
     p1 = ROOT / "data_2d_raw" / SEQ / "image_01" / "data_rect" / f"{fid:010d}.png"
+    p2 = ROOT / "data_2d_raw" / SEQ / "image_02" / "data_rgb" / f"{fid:010d}.png"
+    p3 = ROOT / "data_2d_raw" / SEQ / "image_03" / "data_rgb" / f"{fid:010d}.png"
     psem = ROOT / "data_2d_semantics" / "train" / SEQ / "image_00" / "semantic_rgb" / f"{fid:010d}.png"
 
     if mode == "image_00":
         return send_file(p0, mimetype="image/png")
     if mode == "image_01":
         return send_file(p1, mimetype="image/png")
+    if mode == "image_02":
+        if not p2.is_file():
+            return Response("No image_02 frame", status=404)
+        return send_file(p2, mimetype="image/png")
+    if mode == "image_03":
+        if not p3.is_file():
+            return Response("No image_03 frame", status=404)
+        return send_file(p3, mimetype="image/png")
+    if mode in ("lidar_f02", "lidar_f03", "lidar_f02_int", "lidar_f03_int"):
+        cname = "image_02" if "f02" in mode else "image_03"
+        cpath = p2 if cname == "image_02" else p3
+        cmei = MEI_CAMS.get(cname)
+        if not cpath.is_file() or cmei is None:
+            return Response("Missing fisheye image or calib", status=404)
+        img = cv2.imread(str(cpath))
+        pb = ROOT / "data_3d_raw" / SEQ / "velodyne_points" / "data" / f"{fid:010d}.bin"
+        pts = np.fromfile(pb, dtype=np.float32).reshape(-1, 4).astype(np.float64)
+        T_v2c = np.linalg.inv(CAM_TO_POSE[cname]) @ T_VELO_TO_POSE
+        ph = np.hstack([pts[:, :3], np.ones((len(pts), 1))])
+        pc = (T_v2c @ ph.T).T[:, :3]
+        rng = np.linalg.norm(pc, axis=1)
+        u, v, ok = mei_project(pc, cmei)
+        m = ok & (rng > 1.0) & (rng < 45.0)
+        u, v, rng_m, inten_m = u[m].astype(np.int32), v[m].astype(np.int32), rng[m], pts[m, 3]
+        if mode.endswith("_int"):
+            cols = colorize_values(inten_m, 0.0, 0.7, "viridis")
+        else:
+            cols = colorize_values(rng_m, 2.0, 32.0, "turbo_r")
+        for uu, vv, cc in zip(u, v, cols):
+            cv2.circle(img, (int(uu), int(vv)), dot, (int(cc[0]), int(cc[1]), int(cc[2])), -1)
+        return encode_jpeg(img, quality=90)
     if mode == "semantic_rgb":
         if not psem.is_file():
             return Response("No semantic frame", status=404)
@@ -1538,22 +1667,47 @@ def _get_road_z_at(lx: float, ly: float, fallback_z: float) -> tuple[float, bool
     return float(fallback_z), False
 
 
+def _cam_to_world_mat(fid: int, cam: str) -> tuple[np.ndarray, str, dict]:
+    """Return (T_cam_to_world, model_type, intrinsics) for image_00..image_03."""
+    if cam in ("image_02", "image_03") and MEI_CAMS.get(cam) is not None:
+        return POSES[fid] @ CAM_TO_POSE[cam], "mei", MEI_CAMS[cam]
+    T_cr0_w = POSES[fid] @ T_VELO_TO_POSE @ _T_CAM_RECT_TO_VELO
+    if cam == "image_01":
+        # Rectified stereo right camera sits at (+baseline, 0, 0) in cam0_rect
+        fx = float(P_RECT_01[0, 0])
+        baseline = -float(P_RECT_01[0, 3]) / fx
+        T_shift = np.eye(4, dtype=np.float64)
+        T_shift[0, 3] = baseline
+        return T_cr0_w @ T_shift, "pinhole", {
+            "fx": fx, "fy": float(P_RECT_01[1, 1]),
+            "cx": float(P_RECT_01[0, 2]), "cy": float(P_RECT_01[1, 2]),
+            "w": 1408, "h": 376,
+        }
+    return T_cr0_w, "pinhole", {
+        "fx": float(P_RECT_00[0, 0]), "fy": float(P_RECT_00[1, 1]),
+        "cx": float(P_RECT_00[0, 2]), "cy": float(P_RECT_00[1, 2]),
+        "w": 1408, "h": 376,
+    }
+
+
 @app.route("/api/cam2d/raycast", methods=["POST"])
 def api_cam2d_raycast():
     body = request.get_json(silent=True) or {}
     try:
         fid = int(body.get("frame", 760))
+        cam = str(body.get("cam", "image_00"))
         uvs = body.get("points_uv") or []
         max_dist = float(body.get("max_dist", 45.0))
     except (TypeError, ValueError):
         return jsonify({"error": "Tham số raycast không hợp lệ."}), 400
     if fid not in POSES:
         return jsonify({"error": f"Frame {fid} không có pose."}), 400
+    if cam not in ("image_00", "image_01", "image_02", "image_03"):
+        cam = "image_00"
 
-    T_cr2w = POSES[fid] @ T_VELO_TO_POSE @ _T_CAM_RECT_TO_VELO
-    o_w = T_cr2w[:3, 3] - ORIGIN
-    R = T_cr2w[:3, :3]
-    fx, fy, cx, cy = float(P_RECT_00[0, 0]), float(P_RECT_00[1, 1]), float(P_RECT_00[0, 2]), float(P_RECT_00[1, 2])
+    T_c2w, model, intr = _cam_to_world_mat(fid, cam)
+    o_w = T_c2w[:3, 3] - ORIGIN
+    R = T_c2w[:3, :3]
     z_fallback = float(POSES[fid][2, 3] - ORIGIN[2]) - 0.90
 
     out = []
@@ -1561,10 +1715,18 @@ def api_cam2d_raycast():
         if len(uv) < 2:
             continue
         u, v = float(uv[0]), float(uv[1])
-        dc = np.array([(u - cx) / fx, (v - cy) / fy, 1.0], dtype=np.float64)
+        if model == "mei":
+            d_arr, ok_arr = mei_unproject(np.array([u]), np.array([v]), intr)
+            if not ok_arr[0]:
+                out.append({"u": round(u, 1), "v": round(v, 1), "ok": False, "reason": "outside_fov"})
+                continue
+            dc = d_arr[0]
+        else:
+            dc = np.array([(u - intr["cx"]) / intr["fx"], (v - intr["cy"]) / intr["fy"], 1.0], dtype=np.float64)
+            dc /= np.linalg.norm(dc)
         dw = R @ dc
         if dw[2] >= -0.005:
-            out.append({"u": u, "v": v, "ok": False, "reason": "above_horizon"})
+            out.append({"u": round(u, 1), "v": round(v, 1), "ok": False, "reason": "above_horizon"})
             continue
         z_est = z_fallback
         hit_road = False
@@ -1582,7 +1744,7 @@ def api_cam2d_raycast():
                 break
             z_est = z_new
         if pt is None or t > max_dist:
-            out.append({"u": u, "v": v, "ok": False, "dist_m": round(float(t), 2) if t > 0 else 999.0, "reason": "too_far"})
+            out.append({"u": round(u, 1), "v": round(v, 1), "ok": False, "dist_m": round(float(t), 2) if t > 0 else 999.0, "reason": "too_far"})
             continue
         pt = o_w + ((z_est - o_w[2]) / dw[2]) * dw
         out.append({
@@ -1596,6 +1758,8 @@ def api_cam2d_raycast():
     return jsonify({
         "ok": True,
         "frame": fid,
+        "cam": cam,
+        "model": model,
         "cam_origin": [round(float(c), 3) for c in o_w],
         "points": out,
     })
@@ -1606,15 +1770,21 @@ def api_cam2d_project():
     body = request.get_json(silent=True) or {}
     try:
         fid = int(body.get("frame", 760))
+        cam = str(body.get("cam", "image_00"))
     except (TypeError, ValueError):
         return jsonify({"error": "frame không hợp lệ."}), 400
     features = body.get("features") or []
+    if cam not in ("image_00", "image_01", "image_02", "image_03"):
+        cam = "image_00"
     if fid not in POSES:
         return jsonify({"ok": False, "error": f"Frame {fid} không có pose.", "projected": []}), 200
 
-    T_cr2w = POSES[fid] @ T_VELO_TO_POSE @ _T_CAM_RECT_TO_VELO
-    T_w2cr = np.linalg.inv(T_cr2w)
+    T_c2w, model, intr = _cam_to_world_mat(fid, cam)
+    T_w2c = np.linalg.inv(T_c2w)
+    img_w = int(intr["image_width"] if model == "mei" else intr["w"])
+    img_h = int(intr["image_height"] if model == "mei" else intr["h"])
     projected = []
+
     for f in features:
         geom = f.get("geometry") or {}
         gtype = geom.get("type", "")
@@ -1623,40 +1793,72 @@ def api_cam2d_project():
         if len(coords) < 2:
             continue
         pts3 = np.array([[float(p[0]), float(p[1]), float(p[2]) if len(p) > 2 else -5.2] for p in coords], dtype=np.float64)
-        pw = pts3 + ORIGIN
-        p_cr = (T_w2cr @ np.hstack([pw, np.ones((len(pw), 1))]).T).T
-        # Clip segments crossing z_cam = 1.0 m so lines behind camera stay clean
         segs_uv = []
-        cur = []
-        def proj_pt(pc):
-            uv = P_RECT_00 @ pc
-            return [round(float(uv[0] / uv[2]), 1), round(float(uv[1] / uv[2]), 1)]
-        for i in range(len(p_cr) - 1):
-            a, b = p_cr[i], p_cr[i + 1]
-            a_ok, b_ok = a[2] > 1.0, b[2] > 1.0
-            if a_ok and b_ok:
-                if not cur:
-                    cur.append(proj_pt(a))
-                cur.append(proj_pt(b))
-            elif a_ok and not b_ok:
-                alpha = (1.0 - a[2]) / (b[2] - a[2])
-                c = a + alpha * (b - a)
-                if not cur:
-                    cur.append(proj_pt(a))
-                cur.append(proj_pt(c))
-                if len(cur) >= 2:
-                    segs_uv.append(cur)
-                cur = []
-            elif (not a_ok) and b_ok:
-                alpha = (1.0 - a[2]) / (b[2] - a[2])
-                c = a + alpha * (b - a)
-                cur = [proj_pt(c), proj_pt(b)]
-            else:
-                if len(cur) >= 2:
-                    segs_uv.append(cur)
-                cur = []
-        if len(cur) >= 2:
-            segs_uv.append(cur)
+
+        if model == "mei":
+            # Subdivide 3D edges every 0.6 m so lines curve smoothly on fisheye sphere
+            dense = []
+            for i in range(len(pts3) - 1):
+                a, b = pts3[i], pts3[i + 1]
+                n_sub = max(1, min(60, int(np.ceil(np.linalg.norm(b - a) / 0.6))))
+                for s in range(n_sub):
+                    dense.append(a + (s / n_sub) * (b - a))
+            dense.append(pts3[-1])
+            pw = np.array(dense, dtype=np.float64) + ORIGIN
+            pc = (T_w2c @ np.hstack([pw, np.ones((len(pw), 1))]).T).T[:, :3]
+            u, v, ok = mei_project(pc, intr)
+            cur = []
+            for i in range(len(pc)):
+                if ok[i]:
+                    pt_uv = [round(float(u[i]), 1), round(float(v[i]), 1)]
+                    if cur and (abs(pt_uv[0] - cur[-1][0]) > 220 or abs(pt_uv[1] - cur[-1][1]) > 220):
+                        if len(cur) >= 2:
+                            segs_uv.append(cur)
+                        cur = [pt_uv]
+                    else:
+                        cur.append(pt_uv)
+                else:
+                    if len(cur) >= 2:
+                        segs_uv.append(cur)
+                    cur = []
+            if len(cur) >= 2:
+                segs_uv.append(cur)
+        else:
+            pw = pts3 + ORIGIN
+            p_cr = (T_w2c @ np.hstack([pw, np.ones((len(pw), 1))]).T).T
+            cur = []
+            def proj_pt(pc):
+                return [
+                    round(float(intr["fx"] * pc[0] / pc[2] + intr["cx"]), 1),
+                    round(float(intr["fy"] * pc[1] / pc[2] + intr["cy"]), 1),
+                ]
+            for i in range(len(p_cr) - 1):
+                a, b = p_cr[i], p_cr[i + 1]
+                a_ok, b_ok = a[2] > 1.0, b[2] > 1.0
+                if a_ok and b_ok:
+                    if not cur:
+                        cur.append(proj_pt(a))
+                    cur.append(proj_pt(b))
+                elif a_ok and not b_ok:
+                    alpha = (1.0 - a[2]) / (b[2] - a[2])
+                    c = a + alpha * (b - a)
+                    if not cur:
+                        cur.append(proj_pt(a))
+                    cur.append(proj_pt(c))
+                    if len(cur) >= 2:
+                        segs_uv.append(cur)
+                    cur = []
+                elif (not a_ok) and b_ok:
+                    alpha = (1.0 - a[2]) / (b[2] - a[2])
+                    c = a + alpha * (b - a)
+                    cur = [proj_pt(c), proj_pt(b)]
+                else:
+                    if len(cur) >= 2:
+                        segs_uv.append(cur)
+                    cur = []
+            if len(cur) >= 2:
+                segs_uv.append(cur)
+
         if segs_uv:
             projected.append({
                 "id": (f.get("properties") or {}).get("id", ""),
@@ -1664,7 +1866,7 @@ def api_cam2d_project():
                 "is_poly": is_poly,
                 "segs": segs_uv,
             })
-    return jsonify({"ok": True, "frame": fid, "img_w": 1408, "img_h": 376, "projected": projected})
+    return jsonify({"ok": True, "frame": fid, "cam": cam, "model": model, "img_w": img_w, "img_h": img_h, "projected": projected})
 
 
 @app.route("/api/vectormap")
